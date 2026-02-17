@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organic SCAMPER Lab 3D - مرح وبهجة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body { font-family:'Cairo',sans-serif; margin:0; direction: rtl; background:#0b0f1a url('https://i.ibb.co/1r6L3Bv/lab-background.jpg') center/cover no-repeat; color:#fff; overflow-x:hidden;}
+header { display:flex; justify-content:space-between; align-items:center; padding:10px 20px; background:rgba(0,0,0,0.6); box-shadow:0 4px 10px rgba(0,0,0,0.5);}
+.stats span { margin:0 10px; font-weight:bold; color:#facc15;}
+.auth-box, .teacher-box { background:rgba(30,41,59,0.9); padding:20px; border-radius:15px; margin:20px; box-shadow:0 6px 15px rgba(0,0,0,0.5);}
+input, select { padding:8px; border-radius:8px; border:none; margin:5px; width:150px;}
+button { background:#f59e0b; border:none; padding:8px 12px; margin:5px; border-radius:10px; color:#111827; cursor:pointer;}
+button:hover { background:#eab308;}
+.container { display:flex; flex-direction:column; align-items:center; padding:20px;}
+#labContainer { width:80vw; height:400px; background:rgba(0,0,0,0.7); border-radius:20px; margin:20px 0; position:relative;}
+.feedbackBox { background:rgba(30,41,59,0.9); padding:15px; margin-top:15px; border-radius:15px; width:80%; min-height:80px;}
+.grid { display:flex; flex-wrap:wrap; justify-content:center; margin-top:20px;}
+.card { background:#374151; border-radius:15px; padding:15px; margin:10px; cursor:pointer; transition:0.3s; text-align:center; animation: bounce 1s infinite alternate;}
+.card:hover { transform:scale(1.05);}
+@keyframes bounce { 0%{transform:translateY(0);} 100%{transform:translateY(-8px);} }
+.options { display:none; margin-top:10px;}
+canvas { margin-top:20px; background:rgba(30,41,59,0.9); border-radius:15px; padding:10px;}
+table, th, td { border:1px solid #6b7280; border-collapse:collapse; padding:5px; text-align:center;}
+footer { text-align:center; margin-top:30px; padding:10px; font-size:14px; color:#fbbf24;}
+.audioControl { position:fixed; top:10px; left:10px; background:#f59e0b; padding:10px; border-radius:50px; cursor:pointer; color:#111827; font-weight:bold; z-index:1000;}
+</style>
+</head>
+<body>
+
+<div class="audioControl" onclick="toggleMusic()">تشغيل/إيقاف الموسيقى 🎵</div>
+<audio id="bgMusic" loop src="https://www.bensound.com/bensound-music/bensound-summer.mp3"></audio>
+
+<header>
+<div>🧪 Organic SCAMPER Lab 3D - مرح وبهجة</div>
+<div class="stats">
+<span>👩🏻‍🎓 الطالبة: <span id="studentName">---</span></span>
+<span>⭐ النقاط: <span id="points">0</span></span>
+<span>🏅 المستوى: <span id="level">1</span></span>
+</div>
+</header>
+
+<div class="auth-box" id="authBox">
+<h3>تسجيل الدخول / إنشاء حساب</h3>
+<input type="text" id="username" placeholder="اسم المستخدم"><br>
+<input type="password" id="password" placeholder="كلمة المرور"><br>
+<button onclick="register()">إنشاء حساب</button>
+<button onclick="login()">دخول</button>
+</div>
+
+<div class="container" id="mainApp" style="display:none;">
+<div id="labContainer"></div>
+<div class="feedbackBox" id="feedbackBox">
+اختر أداة SCAMPER وابدأ في تكوين المركب… 🧪
+</div>
+
+<div class="grid">
+<div class="card" onclick="toggle('s')">Substitute 🔄
+<div class="options" id="s">
+<select onchange="substitute(this.value)">
+<option value="">اختر مجموعة</option>
+<option value="OH">OH</option>
+<option value="Cl">Cl</option>
+<option value="Br">Br</option>
+<option value="CH3">CH3</option>
+</select>
+</div>
+</div>
+<div class="card" onclick="toggle('c')">Combine 🧬
+<div class="options" id="c">
+<select onchange="combine(this.value)">
+<option value="">اختر إضافة</option>
+<option value="C">إضافة كربون</option>
+<option value="O">إضافة أكسجين</option>
+<option value="N">إضافة نيتروجين</option>
+</select>
+</div>
+</div>
+<div class="card" onclick="toggle('m')">Modify ✏️
+<div class="options" id="m">
+<select onchange="modify(this.value)">
+<option value="">اختر تعديل</option>
+<option value="doubleBond">رابطة مزدوجة</option>
+<option value="benzene">حلقة بنزين</option>
+</select>
+</div>
+</div>
+<div class="card" onclick="toggle('e')">Eliminate ❌
+<div class="options" id="e">
+<select onchange="eliminate(this.value)">
+<option value="">اختر حذف</option>
+<option value="H2">H₂</option>
+<option value="OH">OH</option>
+</select>
+</div>
+</div>
+<div class="card" onclick="toggle('r')">Rearrange 🔀
+<div class="options" id="r">
+<select onchange="rearrange(this.value)">
+<option value="">اختر أيزومر</option>
+<option value="simple">أيزومر بسيط</option>
+<option value="complex">أيزومر معقد</option>
+</select>
+</div>
+</div>
+</div>
+
+<canvas id="creativityChart" width="400" height="200"></canvas>
+
+<div class="teacher-box">
+<h2>لوحة المعلمة</h2>
+<button onclick="exportTeacherPDF()">تحميل التقرير كامل PDF</button>
+<table>
+<thead><tr><th>الطالبة</th><th>النقاط</th><th>المستوى</th><th>عدد الأدوات</th></tr></thead>
+<tbody id="teacherTable"></tbody>
+</table>
+</div>
+</div>
+
+<footer>
+تصميم احترافي لمسابقة موهبة 🎓✨
+</footer>
+
+<script>
+// ---------------- Music ----------------
+let music=document.getElementById('bgMusic');
+function toggleMusic(){music.paused?music.play():music.pause();}
+
+// ---------------- Local Auth ----------------
+let currentUser=null;
+function register(){
+const username=document.getElementById("username").value;
+const password=document.getElementById("password").value;
+if(!username || !password){alert("املأ جميع الحقول"); return;}
+if(localStorage.getItem("user_"+username)){alert("اسم المستخدم موجود"); return;}
+localStorage.setItem("user_"+username, JSON.stringify({password,points:0,level:1,compound:{c:1,h:4,group:null,doubleBonds:0},tools:[]}));
+loginUser(username);
+}
+function login(){
+const username=document.getElementById("username").value;
+const password=document.getElementById("password").value;
+const data=JSON.parse(localStorage.getItem("user_"+username));
+if(!data){alert("اسم المستخدم غير موجود"); return;}
+if(data.password!==password){alert("كلمة المرور خاطئة"); return;}
+loginUser(username);
+}
+function loginUser(username){
+currentUser=username;
+document.getElementById("studentName").innerText=username;
+document.getElementById("authBox").style.display="none";
+document.getElementById("mainApp").style.display="block";
+loadProgress();
+}
+
+// ---------------- SCAMPER Engine ----------------
+let compound={c:1,h:4,group:null,doubleBonds:0}, points=0, level=1, usedTools=new Set();
+function updateDisplay(){update3DCompound(); updateChart();}
+function addPoints(p){points+=p; document.getElementById("points").innerText=points; checkLevel(); saveProgress();}
+function checkLevel(){if(points>=200){level=3;} else if(points>=100){level=2;} document.getElementById("level").innerText=level;}
+function toggle(id){let x=document.getElementById(id); x.style.display=x.style.display==="block"?"none":"block";}
+
+// ---------------- SCAMPER Actions ----------------
+function substitute(val){if(!val) return; compound.group=val; usedTools.add('S'); addPoints(25); showFeedback(val); updateDisplay();}
+function combine(val){if(!val) return; if(val==='C'){compound.c++; compound.h+=2;} else if(val==='O'){compound.h+=1;} usedTools.add('C'); addPoints(30); showFeedback(val); updateDisplay();}
+function modify(val){if(!val) return; if(val==='doubleBond'){compound.doubleBonds++; compound.h-=2;} usedTools.add('M'); addPoints(35); showFeedback(val); updateDisplay();}
+function eliminate(val){if(!val) return; if(val==='H2'){compound.h-=2;} usedTools.add('E'); addPoints(15); showFeedback(val); updateDisplay();}
+function rearrange(val){if(!val) return; usedTools.add('R'); addPoints(40); showFeedback(val); updateDisplay();}
+
+// ---------------- Feedback ----------------
+function showFeedback(action){
+let feedback=document.getElementById("feedbackBox");
+feedback.innerHTML=`<b>التغذية الراجعة:</b><br>تم استخدام: ${action}<br>اسم المركب: C${compound.c}H${compound.h}${compound.group?compound.group:""}<br>خصائص: مركب عضوي نموذجي<br>الاستخدامات: تعليمية وتجريبية`;
+}
+
+// ---------------- Save / Load ----------------
+function saveProgress(){
+const data={points,level,compound,tools:Array.from(usedTools)};
+let stored=JSON.parse(localStorage.getItem("user_"+currentUser));
+stored.points=points; stored.level=level; stored.compound=compound; stored.tools=Array.from(usedTools);
+localStorage.setItem("user_"+currentUser, JSON.stringify(stored));
+loadTeacherPanel();
+}
+function loadProgress(){
+const data=JSON.parse(localStorage.getItem("user_"+currentUser));
+points=data.points||0; level=data.level||1; compound=data.compound||{c:1,h:4,group:null,doubleBonds:0}; usedTools=new Set(data.tools||[]);
+updateDisplay(); document.getElementById("points").innerText=points; document.getElementById("level").innerText=level;
+}
+
+// ---------------- Teacher Panel ----------------
+function loadTeacherPanel(){
+let table=""; Object.keys(localStorage).forEach(key=>{
+if(key.startsWith("user_")){
+const d=JSON.parse(localStorage.getItem(key));
+table+=`<tr><td>${key.replace("user_","")}</td><td>${d.points||0}</td><td>${d.level||1}</td><td>${(d.tools||[]).length}</td></tr>`;
+}
+});
+document.getElementById("teacherTable").innerHTML=table;
+}
+
+// ---------------- PDF ----------------
+function exportPDF(){
+const { jsPDF } = window.jspdf;
+const doc=new jsPDF();
+doc.text("تقرير Organic SCAMPER Lab",10,10);
+doc.text("الطالبة: "+currentUser,10,20);
+doc.text("النقاط: "+points,10,30);
+doc.text("المستوى: "+level,10,40);
+doc.text("الصيغة: C"+compound.c+"H"+compound.h+(compound.group?compound.group:""),10,50);
+doc.save("report.pdf");
+}
+function exportTeacherPDF(){
+const { jsPDF } = window.jspdf;
+const doc=new jsPDF();
+doc.text("لوحة المعلمة - Organic SCAMPER Lab",10,10);
+let y=20; Object.keys(localStorage).forEach(key=>{
+if(key.startsWith("user_")){
+const d=JSON.parse(localStorage.getItem(key));
+doc.text(`${key.replace("user_","")} - نقاط:${d.points||0} - مستوى:${d.level||1} - أدوات:${(d.tools||[]).length}`,10,y);
+y+=10;
+}
+});
+doc.save("TeacherPanel.pdf");
+}
+
+// ---------------- Creativity Chart ----------------
+const ctx=document.getElementById('creativityChart').getContext('2d');
+const creativityChart=new Chart(ctx,{type:'bar',data:{labels:['تنوع الأدوات','مستوى التعقيد','صحة التكوين','عدد الخطوات'],datasets:[{label:'مؤشر الإبداع',data:[0,0,0,0],backgroundColor:['#f59e0b','#f97316','#fbbf24','#fde68a']}]},options:{responsive:true,scales:{y:{beginAtZero:true,max:100}}}});
+function updateChart(){let toolScore=Math.min(usedTools.size*25,100); let complexity=Math.min(level*30,100); let correctness=Math.min(points,100); let steps=Math.min(compound.c*10,100); creativityChart.data.datasets[0].data=[toolScore,complexity,correctness,steps]; creativityChart.update();}
+
+// ---------------- Three.js 3D Compound ----------------
+let scene=new THREE.Scene();
+let camera=new THREE.PerspectiveCamera(75,window.innerWidth*0.8/400,0.1,1000);
+let renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(window.innerWidth*0.8,400);
+document.getElementById("labContainer").appendChild(renderer.domElement);
+
+camera.position.z=6;
+let compoundMesh=new THREE.Group();
+scene.add(compoundMesh);
+
+function createSphere(x,y,z,color=0xffcc00){
+let geom=new THREE.SphereGeometry(0.4,32,32);
+let mat=new THREE.MeshStandardMaterial({color});
+let sphere=new THREE.Mesh(geom,mat);
+sphere.position.set(x,y,z);
+compoundMesh.add(sphere);
+}
+
+let light=new THREE.PointLight(0xffffff,1); light.position.set(10,10,10); scene.add(light);
+let ambient=new THREE.AmbientLight(0x404040); scene.add(ambient);
+
+function update3DCompound(){
+while(compoundMesh.children.length>0){compoundMesh.remove(compoundMesh.children[0]);}
+// هندسة الميثان tetrahedral
+createSphere(0,0,0,0xffcc00); // الكربون
+const hDist=1.0;
+createSphere(hDist,hDist,hDist,0x66ccff);
+createSphere(-hDist,hDist,-hDist,0x66ccff);
+createSphere(-hDist,-hDist,hDist,0x66ccff);
+createSphere(hDist,-hDist,-hDist,0x66ccff);
+// إضافة المجموعة
+if(compound.group){createSphere(0,0,2,0xff00ff);}
+}
+
+function animate(){requestAnimationFrame(animate); compoundMesh.rotation.y+=0.01; renderer.render(scene,camera);}
+animate();
+</script>
+</body>
+</html>
